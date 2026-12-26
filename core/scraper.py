@@ -22,10 +22,10 @@ except ImportError:
 class NovelScraper:
     """
     Bộ bóc tách văn bản truyện chữ tốc độ cao:
-    - Chỉ tải đúng URL người dùng dán vào (không nhảy nhầm sang web khác).
+    - Chỉ tải đúng URL người dùng dán vào.
     - Cache RAM 25 chương gần nhất để chuyển chương tức thì khi Prefetch.
-    - Hỗ trợ gắn Cookie đăng nhập trực tiếp theo tên miền (không gửi Cookie qua proxy ngoài).
-    - Hỗ trợ đọc trực tiếp văn bản dán tay (Paste Text).
+    - Hỗ trợ gắn Cookie đăng nhập trực tiếp theo tên miền.
+    - Tự động lọc sạch mọi loại dòng đánh dấu bản quyền, link web, tên miền và lời kêu gọi chèn trong chương.
     """
 
     HEADERS = {
@@ -56,19 +56,69 @@ class NovelScraper:
         "main",
     ]
 
+    # Ký tự ẩn (zero-width) nhiều web dùng để né bộ lọc text
+    ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\ufeff\u00ad]")
+
+    # Link Markdown do Jina hoặc trang nguồn sinh ra: [text](https://... "title")
+    MARKDOWN_LINK_RE = re.compile(r"\[([^\]]*)\]\(\s*https?://[^\)]+\)", re.IGNORECASE)
+
+    # URL chuẩn hoặc bị chèn khoảng trắng sau dấu ':'
+    URL_RE = re.compile(r"(?:https?\s*:\s*//|www\.)\S+", re.IGNORECASE)
+
+    # Tên miền đứng riêng hoặc bị che bằng [dot] / (dot) / [.]
+    _DOMAIN_STR = (
+        r"\b(?:[a-z0-9-]+\s*(?:\.|\[dot\]|\(dot\)|\[\.\]|\(\.\))\s*)+"
+        r"(?:com|vn|net|org|info|xyz|space|top|vip|io|me|cc|tv|pro|site|online|club|fun|asia|biz|co|us|uk|app|dev|vision|bio)"
+        r"(?:\.[a-z]{2,3})?(?:/\S*)?\b"
+    )
+    DOMAIN_RE = re.compile(_DOMAIN_STR, re.IGNORECASE)
+    BRACKETED_DOMAIN_RE = re.compile(
+        r"[\(\[\{【（]\s*" + _DOMAIN_STR + r"\s*[\)\]\}】）]",
+        re.IGNORECASE,
+    )
+
+    # Phần đuôi của một câu đánh dấu (ăn trọn URL/tên miền bên trong nhưng dừng lại trước câu truyện thật kế tiếp)
+    _WM_BODY = r'(?:(?:https?://\S+|www\.\S+)|[^\n”"»!?\.]+|\.(?=[a-zA-Z0-9/_-]))*[.!?]*'
+
+    # Các mẫu đánh dấu / quảng cáo / nguồn đăng có thể xuất hiện riêng dòng HOẶC chèn giữa đoạn văn
+    INLINE_WATERMARK_PATTERNS = [
+        re.compile(p + _WM_BODY, re.IGNORECASE)
+        for p in [
+            # "Truyện được đăng tải duy nhất tại...", "Truyện được cập nhật/dịch/phát hành/sưu tầm... tại/bởi..."
+            r"(?:bộ\s+)?truyện\s+(?:này\s+)?(?:được\s+|đang\s+)?(?:đăng(?:\s+tải)?|cập\s+nhật|dịch|convert|phát\s+hành|chia\s+sẻ|tổng\s+hợp|sưu\s+tầm|sản\s+xuất|biên\s+tập|post|up(?:load)?)(?:\s+(?:duy\s+nhất|đầu\s+tiên|sớm\s+nhất|nhanh\s+nhất|độc\s+quyền|chính\s+thức|chính\s+chủ|miễn\s+phí|full|mới\s+nhất|bản\s+quyền|trực\s+tiếp|liên\s+tục))*\s*(?:tại|ở|trên|bởi|do|về|thuộc)\b",
+            # "Bạn đang đọc truyện / bản dịch / bản copy... tại..."
+            r'(?:bạn|các\s+bạn|đạo\s+hữu|độc\s+giả|mọi\s+người)\s+đang\s+(?:đọc|xem|theo\s+dõi)\s+(?:truyện|bộ\s+truyện|chương|bản\s+dịch|bản\s+convert|bản\s+copy|bản\s+ăn\s+cắp)\b[^\n”"»!?\.]{0,40}\b(?:tại|ở|trên|của|từ)\b',
+            # "Mời bạn đọc tiếp / Đọc truyện miễn phí / Theo dõi chương mới nhất tại..."
+            r'(?:mời\s+(?:bạn|các\s+bạn|độc\s+giả|đạo\s+hữu)\s+)?(?:đọc|xem|theo\s+dõi|cập\s+nhật|ủng\s+hộ|tìm\s+đọc)\s+(?:truyện|tiếp|full|miễn\s+phí|chương\s+mới(?:\s+nhất)?|bản\s+dịch(?:\s+chất\s+lượng\s+cao)?|bản\s+gốc|bản\s+chính(?:\s+chủ)?|nhanh\s+nhất|sớm\s+nhất|thêm|trọn\s+bộ)\b[^\n”"»!?\.]{0,40}\b(?:tại|ở|trên|nhé|nha|website|web|app|trang|fanpage)\b',
+            # "Bản dịch / Bản quyền / Nội dung chương thuộc về..."
+            r"(?:bản\s+dịch|bản\s+quyền|bản\s+convert|tác\s+phẩm|nội\s+dung\s+chương)\s+(?:này\s+)?(?:thuộc\s+(?:về|quyền)|độc\s+quyền\s+(?:tại|của|bởi)|được\s+thực\s+hiện\s+bởi)\b",
+            # "Nghiêm cấm reup / sao chép / ăn cắp / đăng lại..."
+            r"(?:nghiêm\s+cấm|vui\s+lòng\s+không|xin\s+đừng|cấm)\s+(?:reup|re-up|sao\s+chép|copy|leech|đăng\s+lại|mang\s+đi\s+nơi\s+khác)\b",
+            # "Nguồn: ...", "Website: ...", "Trang chủ: ...", "Link gốc: ...", "Dịch giả: ...", "Converter: ..."
+            r"\b(?:nguồn(?:\s+truyện|\s+dịch)?|website|trang\s+chủ|trang\s+web|link\s+(?:gốc|đọc|truyện)|fanpage|group\s+facebook|kênh\s+youtube|dịch\s+giả|nhóm\s+dịch|converter|editor|biên\s+tập(?:\s+viên)?|beta)\s*[:：\-]",
+            # Kêu gọi vote 5 sao / đề cử / bình chọn / tặng hoa / ủng hộ / tắt chặn quảng cáo
+            r'(?:nếu\s+thấy\s+(?:truyện\s+)?hay|hãy|đừng\s+quên|nhớ|vui\s+lòng|mong\s+các\s+bạn|mọi\s+người\s+nhớ)\s+[^\n”"»!?\.]{0,60}(?:đánh\s+giá\s*5\s*sao|bình\s+chọn|đề\s+cử|tặng\s+(?:hoa|phiếu|kim\s+đậu|kẹo)|thả\s+tim|like\s+và\s+share|bấm\s+theo\s+dõi|ủng\s+hộ\s+(?:nhóm\s+dịch|dịch\s+giả|tác\s+giả|web|trang)|báo\s+lỗi\s+chương|tắt\s+(?:chặn\s+)?quảng\s+cáo)',
+            # "Hãy bấm vào đây để báo lỗi / ủng hộ..."
+            r"(?:hãy\s+)?(?:bấm|nhấn|click)\s+vào\s+đây\s+để\s+(?:báo\s+lỗi|đọc|xem|ủng\s+hộ)\b",
+        ]
+    ]
+
+    # Các dòng rác nguyên dòng (nút điều hướng, nhãn web, màn hình chống bot)
     JUNK_PATTERNS = [
-        r"(?i)^\s*(chương\s+trước|chương\s+sau|chương\s+tiếp|mục\s+lục|báo\s+lỗi\s+chương|bình\s+luận)\s*$",
-        r"(?i)^\s*(bản\s*dịch|dịch\s*ai|convert|\s|/|\|)+$",
-        r"(?i).*xác\s+thực\s+bảo\s+mật.*",
-        r"(?i).*đang\s+kiểm\s+tra\s+linh\s+căn.*",
-        r"(?i).*quá\s+trình\s+này\s+diễn\s+ra\s+tự\s+động.*",
-        r"(?i).*quản\s+lý\s+tên\s+riêng.*",
-        r"(?i).*bôi\s+đen\s+chữ\s+trong\s+chương\s+truyện.*",
-        r"(?i).*không\s+tìm\s+thấy\s+chương\s+phù\s+hợp.*",
-        r"(?i)hãy\s+bấm\s+vào\s+đây\s+để\s+báo\s+lỗi.*",
-        r"(?i)nguồn\s*:\s*http.*",
-        r"(?i)truyện\s+được\s+đăng\s+tại.*",
-        r"(?i)quảng\s+cáo.*",
+        re.compile(p, re.IGNORECASE)
+        for p in [
+            r"^\s*(?:chương\s+trước|chương\s+sau|chương\s+tiếp|mục\s+lục|danh\s+sách\s+chương|báo\s+lỗi(?:\s+chương)?|bình\s+luận|cài\s+đặt|tủ\s+sách|theo\s+dõi|đề\s+cử|yêu\s+thích)\s*$",
+            r"^\s*(?:bản\s*dịch|dịch\s*ai|convert|\s|/|\||-)+\s*$",
+            r"^\s*(?:hết\s+chương(?:\s+\d+)?|kết\s+thúc\s+chương(?:\s+\d+)?|còn\s+tiếp|to\s+be\s+continued)\s*[.!\-–—]*\s*$",
+            r"^\s*(?:quảng\s+cáo|advertisement|sponsored)\s*[:：\-]?\s*$",
+            r"^\s*[\(\[\{【（]?\s*(?:truyenfull|metruyenchu|tangthuvien|truyentv|tvtruyen|lacatruyen|truyendich|sstruyen|truyenyy|wikidich|sangtacviet|truyenchu|webtruyen|thichtruyen|dtruyen|truyencv|me\s*truyen|truyen\s*tv)[^\n]{0,60}[\)\]\}】）]?\s*$",
+            r".*xác\s+thực\s+bảo\s+mật.*",
+            r".*đang\s+kiểm\s+tra\s+linh\s+căn.*",
+            r".*quá\s+trình\s+này\s+diễn\s+ra\s+tự\s+động.*",
+            r".*quản\s+lý\s+tên\s+riêng.*",
+            r".*bôi\s+đen\s+chữ\s+trong\s+chương\s+truyện.*",
+            r".*không\s+tìm\s+thấy\s+chương\s+phù\s+hợp.*",
+        ]
     ]
 
     LOGIN_WALL_MARKERS = [
@@ -160,12 +210,10 @@ class NovelScraper:
     @classmethod
     def _get_direct_fast(cls, url: str, timeout: int = 6, cookie: str = "") -> str:
         """Tải trực tiếp nhanh (timeout ngắn 6s) bằng curl_cffi -> cloudscraper -> requests."""
-        # 1. curl_cffi (nhanh nhất, giữ TLS chuẩn Chrome)
         if cffi_requests is not None:
             try:
                 headers = cls._build_headers(url, cookie=cookie, native_cffi=True)
                 if cookie:
-                    # Không lưu cookie cá nhân vào session dùng chung
                     resp = cffi_requests.get(
                         url, headers=headers, impersonate="chrome124", timeout=timeout
                     )
@@ -181,7 +229,6 @@ class NovelScraper:
                 if not cookie:
                     cls._cffi_session = None
 
-        # 2. Cloudscraper
         if cloudscraper is not None:
             try:
                 scraper = cloudscraper.create_scraper(
@@ -196,7 +243,6 @@ class NovelScraper:
             except Exception:
                 pass
 
-        # 3. Requests tiêu chuẩn
         try:
             resp = requests.get(
                 url, headers=cls._build_headers(url, cookie=cookie), timeout=timeout
@@ -213,10 +259,7 @@ class NovelScraper:
     def _fetch_same_url_parallel_fallback(
         cls, url: str, timeout: int = 10
     ) -> Optional[Tuple[str, str, Optional[str], Optional[str]]]:
-        """
-        Chạy song song các cổng trung gian trên CHÍNH URL GỐC (chỉ dùng khi KHÔNG có Cookie).
-        Ai trả về văn bản Tiếng Việt hợp lệ trước sẽ lấy ngay, không phải chờ tuần tự.
-        """
+        """Chạy song song các cổng trung gian trên CHÍNH URL GỐC (chỉ dùng khi KHÔNG có Cookie)."""
         encoded_url = quote(url, safe="")
 
         def _try_proxy_html(p_url: str):
@@ -382,7 +425,6 @@ class NovelScraper:
 
         default_prev, default_next = cls._compute_url_nav_links(url)
 
-        # Bước 1: Tải trực tiếp tới đúng URL gốc (gửi kèm Cookie nếu có)
         html_text = cls._get_direct_fast(url, timeout=timeout, cookie=clean_cookie)
         if html_text:
             parsed = cls._parse_html_to_chapter(html_text, url)
@@ -393,7 +435,6 @@ class NovelScraper:
                 cls._save_to_cache(cache_key, result)
                 return result
 
-        # Nếu đã gửi Cookie mà vẫn không lấy được -> báo rõ (tuyệt đối không gửi Cookie qua proxy ngoài)
         if clean_cookie:
             raise ValueError(
                 "Đã gửi Cookie nhưng không đọc được nội dung chương. "
@@ -401,14 +442,12 @@ class NovelScraper:
                 "Hãy cập nhật Cookie mới hoặc dùng nút '📋 Dán chữ' để đọc ngay!"
             )
 
-        # Nếu phát hiện tường đăng nhập
         if html_text and cls._detect_login_wall(html_text):
             raise ValueError(
                 "Trang này yêu cầu ĐĂNG NHẬP mới xem được full chương. "
                 "Hãy dán Cookie tài khoản vào nút '🔑 Cookie', hoặc copy nội dung vào nút '📋 Dán chữ'!"
             )
 
-        # Bước 2 (chỉ cho link công khai): chạy song song các cổng trung gian trên đúng URL gốc
         fallback = cls._fetch_same_url_parallel_fallback(url, timeout=10)
         if fallback is not None:
             title, cleaned_text, prev_url, next_url = fallback
@@ -434,7 +473,6 @@ class NovelScraper:
 
     @classmethod
     def _finalize_chunks(cls, title: str, cleaned_text: str) -> List[str]:
-        # Cắt đoạn ~350 ký tự giúp Edge-TTS tạo câu đầu tiên cực nhanh (~0.4-0.8s)
         chunks = cls.split_into_chunks(cleaned_text, max_chars=350)
         if chunks:
             first_lower = chunks[0].lower().strip()
@@ -555,6 +593,16 @@ class NovelScraper:
         return prev_url, next_url
 
     @classmethod
+    def _strip_markdown_links(cls, text: str) -> str:
+        def _repl(match):
+            label = match.group(1).strip()
+            if not label or cls.URL_RE.search(label) or cls.DOMAIN_RE.search(label):
+                return " "
+            return label
+
+        return cls.MARKDOWN_LINK_RE.sub(_repl, text)
+
+    @classmethod
     def _clean_text(cls, text: str) -> str:
         if not text:
             return ""
@@ -562,11 +610,27 @@ class NovelScraper:
         cleaned_lines = []
 
         for raw_line in lines:
-            raw_line = raw_line.strip()
-            if not raw_line or raw_line.count("_") >= 3:
+            # 1. Xóa ký tự ẩn chống lọc
+            line = cls.ZERO_WIDTH_RE.sub("", raw_line).strip()
+            if not line or line.count("_") >= 3:
                 continue
 
-            line = cls.VALID_CHARS_REGEX.sub("", raw_line)
+            # 2. Xóa link Markdown ([https://...](https://...)) & ký tự in đậm/nghiêng Markdown
+            line = cls._strip_markdown_links(line)
+            line = line.replace("*", "")
+
+            # 3. Xóa các câu đánh dấu nguồn / bản quyền / kêu gọi (kể cả khi chèn giữa câu)
+            for pattern in cls.INLINE_WATERMARK_PATTERNS:
+                line = pattern.sub(" ", line)
+
+            # 4. Xóa mọi URL và tên miền còn sót lại
+            line = cls.URL_RE.sub(" ", line)
+            line = cls.BRACKETED_DOMAIN_RE.sub(" ", line)
+            line = cls.DOMAIN_RE.sub(" ", line)
+
+            # 5. Lọc ký tự lạ & chuẩn hóa khoảng trắng
+            line = cls.VALID_CHARS_REGEX.sub("", line)
+            line = re.sub(r"[\(\[\{]\s*[\)\]\}]", " ", line)
             line = re.sub(r"\s+", " ", line).strip()
             if not line:
                 continue
@@ -579,8 +643,21 @@ class NovelScraper:
             if not line:
                 continue
 
-            if any(re.search(pattern, line) for pattern in cls.JUNK_PATTERNS):
+            # 6. Bỏ qua các dòng rác nguyên dòng
+            if any(pattern.search(line) for pattern in cls.JUNK_PATTERNS):
                 continue
+
+            # 7. Ghép lại dấu ngoặc kép đóng bị tách rời sau khi xóa dòng đánh dấu nằm giữa câu thoại
+            if re.fullmatch(r'[”"’\'».,!?…\-–—:;\s]+', line):
+                if cleaned_lines and re.fullmatch(r'[”"’\'»]+', line):
+                    cleaned_lines[-1] = cleaned_lines[-1].rstrip() + line
+                continue
+
+            if cleaned_lines and re.match(r"^[”»]\s+", line):
+                cleaned_lines[-1] = cleaned_lines[-1].rstrip() + line[0]
+                line = line[1:].lstrip()
+                if not line:
+                    continue
 
             line = re.sub(r",\s*,+", ",", line)
             line = re.sub(r"\.\s*\.(?!\.)", ".", line)
