@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Novel TTS" />
-    <title>Novel TTS Reader — Nghe Truyện Tự Động</title>
+    <title>Novel TTS Reader</title>
     <style>
         :root[data-theme="dark"] {
             --bg-app: #0f141c;
@@ -86,7 +86,7 @@
             justify-content: center;
         }
 
-        /* ================= 1. SIDEBAR (LỊCH SỬ ĐỒNG BỘ) ================= */
+        /* ================= 1. SIDEBAR ================= */
         .sidebar {
             width: 290px;
             min-width: 290px;
@@ -106,10 +106,7 @@
             margin-bottom: 14px;
         }
 
-        .logo {
-            font-size: 18px;
-            font-weight: 700;
-        }
+        .logo { font-size: 18px; font-weight: 700; }
 
         .close-sidebar-btn {
             display: none;
@@ -129,11 +126,7 @@
             margin-bottom: 8px;
         }
 
-        .sidebar-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
+        .sidebar-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 
         .sync-btn {
             background-color: var(--accent);
@@ -168,9 +161,7 @@
             line-height: 1.4;
         }
 
-        .history-item:hover {
-            border-color: var(--accent);
-        }
+        .history-item:hover { border-color: var(--accent); }
 
         .progress-badge {
             display: inline-block;
@@ -214,10 +205,7 @@
             cursor: pointer;
         }
 
-        .theme-btn.active {
-            background-color: var(--accent);
-            color: #ffffff;
-        }
+        .theme-btn.active { background-color: var(--accent); color: #ffffff; }
 
         .clear-btn {
             background: transparent;
@@ -293,10 +281,7 @@
             white-space: nowrap;
         }
 
-        .btn-primary:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .btn-secondary {
             background-color: var(--bg-elevated);
@@ -311,15 +296,8 @@
             white-space: nowrap;
         }
 
-        .btn-secondary.active-ai {
-            border-color: #10b981;
-            color: #10b981;
-        }
-
-        .btn-secondary:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
+        .btn-secondary.active-badge { border-color: #10b981; color: #10b981; }
+        .btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .header-bar {
             background-color: var(--bg-surface);
@@ -404,12 +382,7 @@
             gap: 8px;
         }
 
-        .media-row-top {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-        }
+        .media-row-top { display: flex; align-items: center; gap: 8px; width: 100%; }
 
         .media-row-bottom {
             display: flex;
@@ -455,10 +428,7 @@
             font-weight: 600;
         }
 
-        .speed-group input[type="range"] {
-            width: 90px;
-            accent-color: var(--accent);
-        }
+        .speed-group input[type="range"] { width: 90px; accent-color: var(--accent); }
 
         .status-text {
             font-size: 12px;
@@ -468,15 +438,15 @@
             text-overflow: ellipsis;
         }
 
-        /* ================= MODAL CÀI ĐẶT SỬA DẤU AI & TỪ ĐIỂN ================= */
+        /* ================= MODALS ================= */
         .modal-box {
             background-color: var(--bg-surface);
             border: 1px solid var(--border-color);
             border-radius: 14px;
             width: 94%;
-            max-width: 500px;
+            max-width: 520px;
             padding: 18px;
-            max-height: 86vh;
+            max-height: 88vh;
             overflow-y: auto;
             color: var(--text-primary);
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
@@ -499,28 +469,34 @@
             border-radius: 10px;
             padding: 12px;
             margin-bottom: 12px;
+            font-size: 12.5px;
+            line-height: 1.55;
         }
 
-        .input-row {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 8px;
-        }
+        .input-row { display: flex; gap: 6px; margin-bottom: 8px; }
 
-        .mini-input {
+        .mini-input, .mini-textarea {
             flex: 1;
             min-width: 0;
+            width: 100%;
             background-color: var(--bg-input);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
             border-radius: 7px;
-            padding: 7px 10px;
+            padding: 8px 10px;
             font-size: 12.5px;
             outline: none;
         }
 
+        .mini-textarea {
+            min-height: 190px;
+            resize: vertical;
+            line-height: 1.5;
+            font-family: inherit;
+        }
+
         .item-list {
-            max-height: 125px;
+            max-height: 150px;
             overflow-y: auto;
             background-color: var(--bg-input);
             border: 1px solid var(--border-color);
@@ -532,13 +508,21 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 5px 8px;
+            padding: 6px 8px;
             border-bottom: 1px solid var(--border-color);
-            font-size: 12px;
+            font-size: 12.5px;
+            gap: 8px;
         }
 
-        .item-row:last-child {
-            border-bottom: none;
+        .item-row:last-child { border-bottom: none; }
+
+        .del-btn {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 700;
+            padding: 2px 6px;
         }
 
         @media (max-width: 768px) {
@@ -552,29 +536,14 @@
                 transform: translateX(-100%);
                 box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
             }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
-            .close-sidebar-btn {
-                display: inline-block;
-            }
-
-            .menu-toggle-btn {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-            }
-
+            .sidebar.open { transform: translateX(0); }
+            .close-sidebar-btn { display: inline-block; }
+            .menu-toggle-btn { display: inline-flex; align-items: center; justify-content: center; }
             .main-container {
                 padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;
                 gap: 7px;
             }
-
-            .reading-view {
-                padding: 14px 12px;
-            }
+            .reading-view { padding: 14px 12px; }
         }
     </style>
 </head>
@@ -582,7 +551,7 @@
 
     <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <!-- 1. SIDEBAR: LỊCH SỬ ĐỒNG BỘ -->
+    <!-- 1. SIDEBAR: TỦ SÁCH ĐỒNG BỘ -->
     <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
             <div class="logo">📚 Novel TTS</div>
@@ -609,7 +578,7 @@
         </div>
     </aside>
 
-    <!-- 2. KHU VỰC CHÍNH -->
+    <!-- 2. KHU VỰC ĐỌC CHÍNH -->
     <main class="main-container">
         <div class="url-bar">
             <button class="menu-toggle-btn" onclick="toggleSidebar(true)">☰ Tủ sách</button>
@@ -629,15 +598,21 @@
                 <div id="chapterTitle" class="chapter-title">Chưa tải chương truyện</div>
 
                 <div class="nav-controls">
-                    <button id="aiSettingBtn" class="btn-secondary" onclick="openModal('aiModal')">
-                        🧠 <span id="aiBtnLabel">Sửa dấu AI</span>
+                    <button id="cookieBtn" class="btn-secondary" onclick="openModal('cookieModal')">
+                        🔑 <span id="cookieBtnLabel">Cookie</span>
+                    </button>
+                    <button class="btn-secondary" onclick="openModal('pasteModal')">
+                        📋 Dán chữ
+                    </button>
+                    <button class="btn-secondary" onclick="openModal('dictModal')">
+                        📖 Từ điển
                     </button>
 
                     <button id="prevChapBtn" class="btn-secondary" disabled onclick="goPrevChapter()">⏮ Trước</button>
                     <button id="nextChapBtn" class="btn-secondary" disabled onclick="goNextChapter()">Tiếp ⏭</button>
 
                     <label class="switch-wrapper">
-                        <input type="checkbox" id="autoNextToggle" checked />
+                        <input type="checkbox" id="autoNextToggle" checked onchange="saveAutoNext(this.checked)" />
                         <span>Tự qua chương</span>
                     </label>
 
@@ -650,10 +625,10 @@
 
         <div id="readingView" class="reading-view">
             <div class="chunk-item">
-                <b>Hướng dẫn sử dụng nhanh:</b><br><br>
-                1. Dán link chương truyện vào ô phía trên rồi nhấn <b>"⬇ Tải"</b> hoặc mở <b>"☰ Tủ sách"</b> để chọn lại chương đang nghe dở.<br>
-                2. Hệ thống đã tích hợp sẵn bộ lọc ngữ cảnh sửa ngay các từ lỗi dấu như <i>nao khi ➔ não khỉ, con khi ➔ con khỉ, ngoan ngoản ➔ ngoan ngoãn, thán khí ➔ Thánh khí</i>.<br>
-                3. Nhấn vào nút <b>"🧠 Sửa dấu AI"</b> phía trên để bật chế độ AI đọc hiểu ngữ cảnh tự động và thêm từ vào Từ điển riêng của bạn.
+                <b>Bản tối ưu tốc độ & hỗ trợ web đăng nhập:</b><br><br>
+                1. <b>Đọc ngay không chờ:</b> Ưu tiên tạo âm thanh câu đầu tiên trước, đồng thời tự tải trước chương tiếp theo khi bạn nghe qua 40% chương hiện tại.<br>
+                2. <b>Web yêu cầu đăng nhập:</b> Bấm <b>"🔑 Cookie"</b> để lưu Cookie tài khoản theo tên miền (tự qua chương được), hoặc copy văn bản trên trình duyệt đã đăng nhập rồi bấm <b>"📋 Dán chữ"</b> để nghe ngay.<br>
+                3. <b>Sửa từ nhanh:</b> Bấm <b>"📖 Từ điển"</b> để thêm các từ hay bị lỗi chính tả/phát âm (áp dụng tức thì, không làm nặng máy).
             </div>
         </div>
 
@@ -700,57 +675,97 @@
         </div>
     </main>
 
-    <!-- ================= MODAL CÀI ĐẶT SỬA DẤU AI & TỪ ĐIỂN NGỮ CẢNH ================= -->
-    <div id="aiModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('aiModal')">
+    <!-- ================= MODAL 1: COOKIE ĐĂNG NHẬP ================= -->
+    <div id="cookieModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('cookieModal')">
         <div class="modal-box">
             <div class="modal-header">
-                <span>🧠 Sửa dấu theo Ngữ cảnh & Từ điển</span>
-                <button class="btn-secondary" onclick="closeModal('aiModal')">✕</button>
+                <span>🔑 Cookie đăng nhập theo tên miền</span>
+                <button class="btn-secondary" onclick="closeModal('cookieModal')">✕</button>
             </div>
 
-            <!-- 1. Công tắc Bật/Tắt AI cố định -->
             <div class="setting-card">
-                <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; gap:10px;">
-                    <div>
-                        <b style="font-size:13.5px;">✨ Tự động dùng AI sửa dấu & từ lỗi (Mọi chương)</b>
-                        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">
-                            AI chạy ngầm từng lô 8 câu để khôi phục từ mất dấu (VD: <i>nao khi ➔ não khỉ</i>) mà không làm chậm tốc độ tải chương.
-                        </div>
-                    </div>
-                    <input type="checkbox" id="autoAIToggle" style="width:20px; height:20px; cursor:pointer;" onchange="onToggleAutoAI(this.checked)" />
-                </label>
+                <b>Cách lấy Cookie trên Laptop (Brave / Chrome):</b><br>
+                1. Đăng nhập tài khoản trên web truyện, mở một chương truyện bất kỳ.<br>
+                2. Bấm <b>F12</b> ➔ chọn tab <b>Network</b> ➔ bấm <b>F5</b> tải lại trang ➔ bấm vào dòng đầu tiên.<br>
+                3. Kéo xuống mục <b>Request Headers</b> ➔ copy giá trị ở dòng <b>cookie:</b> rồi dán vào dưới đây.<br>
+                <span style="color:var(--text-secondary);">* Cookie chỉ lưu trong máy bạn và chỉ gửi trực tiếp đến đúng tên miền đó. Nếu web khóa Cookie theo IP mạng Việt Nam, hãy dùng nút "📋 Dán chữ".</span>
             </div>
 
-            <!-- 2. Quản lý nhiều Gemini API Key -->
-            <div style="margin-bottom:14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12.5px; font-weight:700;">
-                    <span>🔑 Danh sách Gemini API Key (Tự xoay vòng):</span>
-                    <span id="keyCountLabel" style="color:var(--accent);">0 Key</span>
-                </div>
-                <div class="input-row">
-                    <input
-                        type="text"
-                        id="newKeyInput"
-                        class="mini-input"
-                        placeholder="Dán 1 hoặc nhiều API Key (cách nhau dấu phẩy)..."
-                    />
-                    <button class="btn-primary" style="height:34px;" onclick="addApiKeys()">+ Thêm Key</button>
-                </div>
-                <div id="keyListContainer" class="item-list"></div>
+            <div class="input-row">
+                <input
+                    type="text"
+                    id="cookieDomainInput"
+                    class="mini-input"
+                    placeholder="Tên miền hoặc dán link chương (VD: metruyenchu.com)"
+                />
+            </div>
+            <div class="input-row">
+                <input
+                    type="password"
+                    id="cookieValueInput"
+                    class="mini-input"
+                    placeholder="Dán chuỗi Cookie vào đây..."
+                />
+                <button class="btn-primary" style="height:34px;" onclick="saveCookieEntry()">+ Lưu</button>
             </div>
 
-            <!-- 3. Từ điển sửa từ nhanh (Chạy tức thì không cần AI) -->
-            <div style="padding-top:10px; border-top:1px solid var(--border-color);">
-                <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">
-                    📖 Từ điển sửa cụm từ tức thì (Áp dụng ngay khi tải):
-                </div>
-                <div class="input-row">
-                    <input type="text" id="dictWrongInput" class="mini-input" placeholder="Từ bị lỗi (VD: nao khi)" />
-                    <input type="text" id="dictRightInput" class="mini-input" placeholder="Sửa thành (VD: não khỉ)" />
-                    <button class="btn-secondary" style="height:34px;" onclick="addDictEntry()">+ Thêm</button>
-                </div>
-                <div id="dictListContainer" class="item-list"></div>
+            <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Tên miền đã lưu Cookie:</div>
+            <div id="cookieListContainer" class="item-list"></div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: DÁN CHỮ ĐỌC NGAY ================= -->
+    <div id="pasteModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('pasteModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>📋 Dán chữ đọc ngay (Cho web đăng nhập / VIP)</span>
+                <button class="btn-secondary" onclick="closeModal('pasteModal')">✕</button>
             </div>
+
+            <div style="margin-bottom:8px;">
+                <input
+                    type="text"
+                    id="pasteTitleInput"
+                    class="mini-input"
+                    placeholder="Tiêu đề chương (tùy chọn, VD: Chương 1200)..."
+                />
+            </div>
+            <div style="margin-bottom:10px;">
+                <textarea
+                    id="pasteTextInput"
+                    class="mini-textarea"
+                    placeholder="Copy toàn bộ nội dung chương truyện từ trình duyệt đã đăng nhập rồi dán vào đây..."
+                ></textarea>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+                <button class="btn-secondary" style="height:36px;" onclick="pasteTextFromClipboard()">📋 Dán từ bộ nhớ tạm</button>
+                <div style="display:flex; gap:6px;">
+                    <button class="btn-secondary" style="height:36px;" onclick="clearPasteBox()">Xóa</button>
+                    <button id="readPastedBtn" class="btn-primary" onclick="startReadingPastedText()">▶ Đọc ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: TỪ ĐIỂN SỬA TỪ NHANH ================= -->
+    <div id="dictModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dictModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>📖 Từ điển sửa từ tức thì</span>
+                <button class="btn-secondary" onclick="closeModal('dictModal')">✕</button>
+            </div>
+
+            <div class="setting-card">
+                Thay thế tức thì các từ hay bị lỗi dấu hoặc viết tắt ngay khi tải chương (không dùng AI, không tốn thời gian chờ).
+            </div>
+
+            <div class="input-row">
+                <input type="text" id="dictWrongInput" class="mini-input" placeholder="Từ gốc (VD: nao khi)" />
+                <input type="text" id="dictRightInput" class="mini-input" placeholder="Đọc thành (VD: não khỉ)" />
+                <button class="btn-primary" style="height:34px;" onclick="addDictEntry()">+ Thêm</button>
+            </div>
+
+            <div id="dictListContainer" class="item-list"></div>
         </div>
     </div>
 
@@ -765,19 +780,23 @@
         let prevChapterUrl = null;
         let nextChapterUrl = null;
         let playbackSessionId = 0;
-        let scrapeSessionId = 0;
-        let currentKeyRotationIndex = 0;
+        let nextChapterPrefetched = false;
+        let bgPreloadRunning = false;
         let audioCtx = null;
 
         let sleepMode = "0";
         let sleepTimeoutId = null;
 
-        const PRELOAD_AHEAD = 5;
+        // Tải trước tuần tự 3 câu tiếp theo (không bắn ồ ạt gây nghẽn Render)
+        const PRELOAD_AHEAD = 3;
         const LOCAL_HISTORY_KEY = "novel_tts_local_history";
         const LOCAL_THEME_KEY = "novel_tts_theme";
         const LOCAL_DICT_KEY = "novel_tts_custom_dict";
-        const LOCAL_API_KEYS_LIST = "novel_tts_gemini_keys_list";
-        const LOCAL_AUTO_AI_KEY = "novel_tts_auto_ai_enabled";
+        const LOCAL_COOKIES_KEY = "novel_tts_domain_cookies";
+        const LOCAL_SPEED_KEY = "novel_tts_speed";
+        const LOCAL_VOICE_KEY = "novel_tts_voice";
+        const LOCAL_FONT_KEY = "novel_tts_font_size";
+        const LOCAL_AUTONEXT_KEY = "novel_tts_auto_next";
 
         const DEFAULT_DICT = {
             "nao khi": "não khỉ",
@@ -798,12 +817,31 @@
         window.addEventListener("DOMContentLoaded", () => {
             changeTheme(localStorage.getItem(LOCAL_THEME_KEY) || "dark");
 
-            const savedAutoAI = localStorage.getItem(LOCAL_AUTO_AI_KEY) === "true";
-            document.getElementById("autoAIToggle").checked = savedAutoAI;
-            renderApiKeyList();
-            renderDictList();
-            updateAIButtonBadge();
+            const savedSpeed = localStorage.getItem(LOCAL_SPEED_KEY);
+            if (savedSpeed) {
+                document.getElementById("speedSlider").value = savedSpeed;
+                onSpeedInput(savedSpeed);
+            }
 
+            const savedVoice = localStorage.getItem(LOCAL_VOICE_KEY);
+            if (savedVoice) {
+                document.getElementById("voiceSelect").value = savedVoice;
+            }
+
+            const savedFont = parseInt(localStorage.getItem(LOCAL_FONT_KEY) || "19", 10);
+            if (savedFont >= 14 && savedFont <= 32) {
+                currentFontSize = savedFont;
+                document.getElementById("fontSizeLabel").innerText = currentFontSize + "px";
+                document.getElementById("readingView").style.fontSize = currentFontSize + "px";
+            }
+
+            const savedAutoNext = localStorage.getItem(LOCAL_AUTONEXT_KEY);
+            if (savedAutoNext !== null) {
+                document.getElementById("autoNextToggle").checked = savedAutoNext === "true";
+            }
+
+            renderCookieList();
+            renderDictList();
             syncHistoryWithServer();
             setupMediaSession();
 
@@ -819,11 +857,181 @@
         function openModal(id) { document.getElementById(id).classList.add("show"); }
         function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
-        // ================= QUẢN LÝ TỪ ĐIỂN & SỬA DẤU AI THEO NGỮ CẢNH =================
+        // ================= 1. QUẢN LÝ COOKIE THEO TÊN MIỀN =================
+        function normalizeDomain(input) {
+            let s = (input || "").trim().toLowerCase();
+            if (!s) return "";
+            try {
+                if (!s.startsWith("http://") && !s.startsWith("https://")) {
+                    s = "https://" + s;
+                }
+                const u = new URL(s);
+                return u.hostname.replace(/^www\./, "");
+            } catch (e) {
+                return s.replace(/^www\./, "").split("/")[0];
+            }
+        }
+
+        function getCookiesMap() {
+            try { return JSON.parse(localStorage.getItem(LOCAL_COOKIES_KEY) || "{}"); }
+            catch (e) { return {}; }
+        }
+
+        function saveCookiesMap(mapObj) {
+            localStorage.setItem(LOCAL_COOKIES_KEY, JSON.stringify(mapObj));
+            renderCookieList();
+        }
+
+        function getCookieForUrl(url) {
+            const host = normalizeDomain(url);
+            if (!host) return "";
+            const map = getCookiesMap();
+            if (map[host]) return map[host];
+            for (const [domain, cookieVal] of Object.entries(map)) {
+                if (host === domain || host.endsWith("." + domain)) {
+                    return cookieVal;
+                }
+            }
+            return "";
+        }
+
+        function renderCookieList() {
+            const container = document.getElementById("cookieListContainer");
+            const map = getCookiesMap();
+            const entries = Object.entries(map);
+
+            const btn = document.getElementById("cookieBtn");
+            const label = document.getElementById("cookieBtnLabel");
+            if (entries.length > 0) {
+                btn.classList.add("active-badge");
+                label.innerText = `Cookie (${entries.length})`;
+            } else {
+                btn.classList.remove("active-badge");
+                label.innerText = "Cookie";
+            }
+
+            container.innerHTML = "";
+            if (!entries.length) {
+                container.innerHTML = `<div style="color:var(--text-secondary);text-align:center;padding:10px;font-size:12px;">Chưa lưu Cookie cho trang web nào.</div>`;
+                return;
+            }
+
+            entries.forEach(([domain, val]) => {
+                const row = document.createElement("div");
+                row.className = "item-row";
+
+                const info = document.createElement("span");
+                const b = document.createElement("b");
+                b.textContent = "🌐 " + domain;
+                const meta = document.createElement("span");
+                meta.style.color = "var(--text-secondary)";
+                meta.textContent = ` (${val.length} ký tự)`;
+                info.appendChild(b);
+                info.appendChild(meta);
+
+                const delBtn = document.createElement("button");
+                delBtn.className = "del-btn";
+                delBtn.textContent = "✕";
+                delBtn.onclick = () => {
+                    const updated = getCookiesMap();
+                    delete updated[domain];
+                    saveCookiesMap(updated);
+                };
+
+                row.appendChild(info);
+                row.appendChild(delBtn);
+                container.appendChild(row);
+            });
+        }
+
+        function saveCookieEntry() {
+            const rawDomain = document.getElementById("cookieDomainInput").value;
+            const rawCookie = document.getElementById("cookieValueInput").value.trim();
+            const domain = normalizeDomain(rawDomain);
+            if (!domain || !rawCookie) {
+                alert("Vui lòng nhập đầy đủ Tên miền (hoặc link web) và chuỗi Cookie!");
+                return;
+            }
+            const map = getCookiesMap();
+            map[domain] = rawCookie;
+            saveCookiesMap(map);
+            document.getElementById("cookieDomainInput").value = "";
+            document.getElementById("cookieValueInput").value = "";
+        }
+
+        // ================= 2. CHẾ ĐỘ DÁN CHỮ ĐỌC NGAY =================
+        async function pasteTextFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) document.getElementById("pasteTextInput").value = text;
+            } catch (e) {
+                document.getElementById("pasteTextInput").focus();
+            }
+        }
+
+        function clearPasteBox() {
+            document.getElementById("pasteTitleInput").value = "";
+            document.getElementById("pasteTextInput").value = "";
+        }
+
+        async function startReadingPastedText() {
+            unlockiOSAudio();
+            const title = document.getElementById("pasteTitleInput").value.trim();
+            const rawText = document.getElementById("pasteTextInput").value.trim();
+            if (!rawText) {
+                alert("Vui lòng dán nội dung chương truyện vào ô!");
+                return;
+            }
+
+            const btn = document.getElementById("readPastedBtn");
+            btn.disabled = true;
+            btn.innerText = "⏳ Đang xử lý...";
+
+            try {
+                const res = await fetch("/api/parse-text", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        title: title,
+                        text: rawText,
+                        custom_dict: getCustomDict(),
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    throw new Error(data.error || "Không thể xử lý văn bản");
+                }
+
+                stopAudio();
+                clearPreloadCache();
+
+                currentChapterUrl = "";
+                prevChapterUrl = null;
+                nextChapterUrl = null;
+                nextChapterPrefetched = false;
+                document.getElementById("prevChapBtn").disabled = true;
+                document.getElementById("nextChapBtn").disabled = true;
+                document.getElementById("chapterTitle").innerText = data.title;
+                updateMediaSessionMetadata(data.title);
+
+                chunks = data.chunks || [];
+                renderChunks();
+                closeModal("pasteModal");
+
+                playAudio(0);
+            } catch (err) {
+                alert("Lỗi: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "▶ Đọc ngay";
+            }
+        }
+
+        // ================= 3. TỪ ĐIỂN SỬA TỪ TỨC THÌ =================
         function getCustomDict() {
             try {
                 const raw = localStorage.getItem(LOCAL_DICT_KEY);
-                return raw ? { ...DEFAULT_DICT, ...JSON.parse(raw) } : { ...DEFAULT_DICT };
+                return raw ? JSON.parse(raw) : { ...DEFAULT_DICT };
             } catch (e) {
                 return { ...DEFAULT_DICT };
             }
@@ -840,16 +1048,36 @@
             container.innerHTML = "";
             const entries = Object.entries(dict);
             if (!entries.length) {
-                container.innerHTML = `<div style="color:gray;text-align:center;padding:8px;">Chưa có từ nào.</div>`;
+                container.innerHTML = `<div style="color:var(--text-secondary);text-align:center;padding:10px;font-size:12px;">Chưa có từ nào trong từ điển.</div>`;
                 return;
             }
             entries.forEach(([wrong, right]) => {
                 const row = document.createElement("div");
                 row.className = "item-row";
-                row.innerHTML = `
-                    <span><b>${wrong}</b> ➔ <span style="color:#10b981;font-weight:600;">${right}</span></span>
-                    <button style="background:transparent;border:none;color:#ef4444;cursor:pointer;font-weight:700;" onclick="deleteDictEntry('${wrong}')">✕</button>
-                `;
+
+                const span = document.createElement("span");
+                const b = document.createElement("b");
+                b.textContent = wrong;
+                const arrow = document.createTextNode(" ➔ ");
+                const rSpan = document.createElement("span");
+                rSpan.style.color = "#10b981";
+                rSpan.style.fontWeight = "600";
+                rSpan.textContent = right;
+                span.appendChild(b);
+                span.appendChild(arrow);
+                span.appendChild(rSpan);
+
+                const delBtn = document.createElement("button");
+                delBtn.className = "del-btn";
+                delBtn.textContent = "✕";
+                delBtn.onclick = () => {
+                    const updated = getCustomDict();
+                    delete updated[wrong];
+                    saveCustomDict(updated);
+                };
+
+                row.appendChild(span);
+                row.appendChild(delBtn);
                 container.appendChild(row);
             });
         }
@@ -864,9 +1092,9 @@
             document.getElementById("dictWrongInput").value = "";
             document.getElementById("dictRightInput").value = "";
 
-            // Áp dụng ngay lập tức lên chương hiện tại nếu đang mở
             if (chunks.length > 0) {
-                const regex = new RegExp(`(?<!\\w)${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w)`, "gi");
+                const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const regex = new RegExp(`(?<!\\w)${escaped}(?!\\w)`, "gi");
                 chunks = chunks.map((c) => c.replace(regex, r));
                 clearPreloadCache();
                 renderChunks();
@@ -874,173 +1102,7 @@
             }
         }
 
-        function deleteDictEntry(word) {
-            const dict = getCustomDict();
-            delete dict[word];
-            saveCustomDict(dict);
-        }
-
-        function getApiKeysList() {
-            try {
-                const raw = localStorage.getItem(LOCAL_API_KEYS_LIST);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) return parsed;
-                }
-            } catch (e) {}
-            return [];
-        }
-
-        function saveApiKeysList(list) {
-            localStorage.setItem(LOCAL_API_KEYS_LIST, JSON.stringify(list));
-            renderApiKeyList();
-            updateAIButtonBadge();
-        }
-
-        function maskKey(k) {
-            return k.length <= 12 ? k : `${k.substring(0, 6)}••••••${k.substring(k.length - 4)}`;
-        }
-
-        function renderApiKeyList() {
-            const container = document.getElementById("keyListContainer");
-            const countLabel = document.getElementById("keyCountLabel");
-            const keys = getApiKeysList();
-            countLabel.innerText = `${keys.length} Key`;
-            container.innerHTML = "";
-
-            if (!keys.length) {
-                container.innerHTML = `<div style="color:gray;text-align:center;padding:8px;">Chưa có API Key nào.</div>`;
-                return;
-            }
-            keys.forEach((k, idx) => {
-                const row = document.createElement("div");
-                row.className = "item-row";
-                row.innerHTML = `
-                    <span><b>Key #${idx + 1}:</b> <code style="margin-left:4px;">${maskKey(k)}</code></span>
-                    <button style="background:transparent;border:none;color:#ef4444;cursor:pointer;font-weight:700;" onclick="removeApiKey(${idx})">✕</button>
-                `;
-                container.appendChild(row);
-            });
-        }
-
-        function addApiKeys() {
-            const input = document.getElementById("newKeyInput");
-            const raw = input.value.trim();
-            if (!raw) return;
-            const split = raw.split(/[\s,;]+/).map((s) => s.trim()).filter((s) => s.length > 10);
-            if (!split.length) return;
-
-            const list = getApiKeysList();
-            split.forEach((k) => {
-                if (!list.includes(k)) list.push(k);
-            });
-            saveApiKeysList(list);
-            input.value = "";
-
-            const toggle = document.getElementById("autoAIToggle");
-            if (!toggle.checked) {
-                toggle.checked = true;
-                onToggleAutoAI(true);
-            }
-        }
-
-        function removeApiKey(idx) {
-            const list = getApiKeysList();
-            list.splice(idx, 1);
-            saveApiKeysList(list);
-        }
-
-        function onToggleAutoAI(enabled) {
-            localStorage.setItem(LOCAL_AUTO_AI_KEY, enabled ? "true" : "false");
-            updateAIButtonBadge();
-            if (enabled && chunks.length > 0 && getApiKeysList().length > 0) {
-                triggerAutoAIPolishBackground(scrapeSessionId);
-            }
-        }
-
-        function updateAIButtonBadge() {
-            const enabled = document.getElementById("autoAIToggle").checked;
-            const keys = getApiKeysList();
-            const btn = document.getElementById("aiSettingBtn");
-            const label = document.getElementById("aiBtnLabel");
-
-            if (enabled && keys.length > 0) {
-                btn.classList.add("active-ai");
-                label.innerText = `AI Ngữ cảnh: BẬT (${keys.length} Key)`;
-            } else {
-                btn.classList.remove("active-ai");
-                label.innerText = "Sửa dấu AI";
-            }
-        }
-
-        async function triggerAutoAIPolishBackground(activeScrapeId) {
-            const enabled = document.getElementById("autoAIToggle").checked;
-            const keys = getApiKeysList();
-            if (!enabled || keys.length === 0 || !chunks.length) return;
-
-            const label = document.getElementById("aiBtnLabel");
-            const BATCH_SIZE = 8;
-            const totalBatches = Math.ceil(chunks.length / BATCH_SIZE);
-            let lastKeyNum = 1;
-
-            for (let b = 0; b < totalBatches; b++) {
-                if (activeScrapeId !== scrapeSessionId) return;
-
-                const startIdx = b * BATCH_SIZE;
-                const endIdx = Math.min(startIdx + BATCH_SIZE, chunks.length);
-                const batchChunks = chunks.slice(startIdx, endIdx);
-
-                label.innerText = `✨ AI đang sửa (${b + 1}/${totalBatches})...`;
-
-                try {
-                    const res = await fetch("/api/ai-polish", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            chunks: batchChunks,
-                            api_keys: keys,
-                            start_key_index: currentKeyRotationIndex,
-                        }),
-                    });
-                    const data = await res.json();
-
-                    if (activeScrapeId !== scrapeSessionId) return;
-
-                    if (res.ok && Array.isArray(data.chunks) && data.chunks.length === batchChunks.length) {
-                        currentKeyRotationIndex = data.next_key_index || 0;
-                        lastKeyNum = (data.used_key_index ?? 0) + 1;
-
-                        for (let offset = 0; offset < data.chunks.length; offset++) {
-                            const globalIdx = startIdx + offset;
-                            chunks[globalIdx] = data.chunks[offset];
-                            const domChunk = document.getElementById(`chunk_${globalIdx}`);
-                            if (domChunk) domChunk.innerText = data.chunks[offset];
-
-                            // Xóa cache của các câu chưa đọc tới để nạp lại bằng văn bản đã sửa dấu
-                            if (globalIdx > currentIndex || !isPlaying) {
-                                const oldKey = getCacheKey(globalIdx);
-                                if (preloadCache.has(oldKey)) {
-                                    preloadCache.get(oldKey).then((u) => URL.revokeObjectURL(u)).catch(() => {});
-                                    preloadCache.delete(oldKey);
-                                }
-                            }
-                        }
-
-                        if (isPlaying) {
-                            for (let ahead = 1; ahead <= PRELOAD_AHEAD; ahead++) {
-                                schedulePreload(currentIndex + ahead);
-                            }
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            if (activeScrapeId === scrapeSessionId) {
-                label.innerText = `✨ AI Đã sửa (Key #${lastKeyNum})`;
-            }
-        }
-
-        // ================= CÁC HÀM CỐT LÕI =================
+        // ================= 4. CÁC HÀM GIAO DIỆN & ĐỒNG BỘ =================
         async function pasteClipboard() {
             try {
                 const text = await navigator.clipboard.readText();
@@ -1121,8 +1183,13 @@
 
         function changeFontSize(delta) {
             currentFontSize = Math.max(14, Math.min(32, currentFontSize + delta));
+            localStorage.setItem(LOCAL_FONT_KEY, String(currentFontSize));
             document.getElementById("fontSizeLabel").innerText = currentFontSize + "px";
             document.getElementById("readingView").style.fontSize = currentFontSize + "px";
+        }
+
+        function saveAutoNext(checked) {
+            localStorage.setItem(LOCAL_AUTONEXT_KEY, checked ? "true" : "false");
         }
 
         function setStatus(text) {
@@ -1130,17 +1197,13 @@
         }
 
         function getLocalHistory() {
-            try {
-                return JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "[]");
-            } catch (e) {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY) || "[]"); }
+            catch (e) { return []; }
         }
 
         function setLocalHistory(list) {
-            try {
-                localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
-            } catch (e) {}
+            try { localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list.slice(0, 30))); }
+            catch (e) {}
         }
 
         function updateLocalEntry(title, url, chunkIdx = 0, totalChunks = 0) {
@@ -1215,6 +1278,20 @@
             } catch (e) {}
         }
 
+        // ================= 5. TẢI CHƯƠNG & PREFETCH CHƯƠNG KẾ TIẾP =================
+        function triggerPrefetchNextChapter() {
+            if (!nextChapterUrl || nextChapterPrefetched) return;
+            nextChapterPrefetched = true;
+            fetch("/api/prefetch", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    url: nextChapterUrl,
+                    cookie: getCookieForUrl(nextChapterUrl),
+                }),
+            }).catch(() => {});
+        }
+
         async function startScraping(urlOverride = "", resumeChunkIndex = 0) {
             unlockiOSAudio();
             const urlInput = document.getElementById("urlInput");
@@ -1231,8 +1308,8 @@
             toggleSidebar(false);
             stopAudio();
             clearPreloadCache();
+            nextChapterPrefetched = false;
 
-            const thisScrapeId = ++scrapeSessionId;
             const fetchBtn = document.getElementById("fetchBtn");
             fetchBtn.disabled = true;
             fetchBtn.innerText = "⏳...";
@@ -1247,6 +1324,7 @@
                     body: JSON.stringify({
                         url: targetUrl,
                         custom_dict: getCustomDict(),
+                        cookie: getCookieForUrl(targetUrl),
                     }),
                 });
                 const data = await res.json();
@@ -1267,10 +1345,10 @@
                 renderChunks();
 
                 updateLocalEntry(data.title, targetUrl, resumeChunkIndex, chunks.length);
-                await syncHistoryWithServer(true);
+                // Chạy đồng bộ nền, KHÔNG chặn tốc độ bắt đầu phát âm thanh
+                syncHistoryWithServer(true);
 
                 playAudio(resumeChunkIndex);
-                triggerAutoAIPolishBackground(thisScrapeId);
             } catch (err) {
                 setStatus("Lỗi tải truyện");
                 alert("Chi tiết lỗi:\n" + err.message);
@@ -1307,6 +1385,7 @@
             if (nextChapterUrl) startScraping(nextChapterUrl, 0);
         }
 
+        // ================= 6. BỘ PHÁT AUDIO ƯU TIÊN CÂU 1 + TẢI NGẦM TUẦN TỰ =================
         function getCacheKey(index) {
             const voice = document.getElementById("voiceSelect").value;
             const speed = parseFloat(document.getElementById("speedSlider").value).toFixed(2);
@@ -1324,7 +1403,7 @@
                     return URL.createObjectURL(blob);
                 } catch (err) {
                     if (attempt === retries) throw err;
-                    await new Promise((r) => setTimeout(r, 600 * attempt));
+                    await new Promise((r) => setTimeout(r, 450 * attempt));
                 }
             }
         }
@@ -1343,6 +1422,36 @@
                 preloadCache.set(key, promise);
             }
             return preloadCache.get(key);
+        }
+
+        // Tải ngầm tuần tự từng câu 1 phía sau câu đang đọc -> không bao giờ nghẽn server Render
+        async function runSequentialPreload(sessionId) {
+            if (bgPreloadRunning) return;
+            bgPreloadRunning = true;
+            try {
+                while (isPlaying && !stopRequested && sessionId === playbackSessionId) {
+                    let loadedAny = false;
+                    for (let ahead = 1; ahead <= PRELOAD_AHEAD; ahead++) {
+                        if (stopRequested || sessionId !== playbackSessionId) break;
+                        const targetIdx = currentIndex + ahead;
+                        if (targetIdx >= chunks.length) break;
+
+                        const key = getCacheKey(targetIdx);
+                        if (!preloadCache.has(key)) {
+                            loadedAny = true;
+                            try {
+                                await schedulePreload(targetIdx);
+                            } catch (e) {}
+                            break;
+                        }
+                    }
+                    if (!loadedAny) {
+                        await new Promise((r) => setTimeout(r, 400));
+                    }
+                }
+            } finally {
+                bgPreloadRunning = false;
+            }
         }
 
         function clearPreloadCache() {
@@ -1380,22 +1489,29 @@
             while (currentIndex < chunks.length && !stopRequested && sessionId === playbackSessionId) {
                 const idx = currentIndex;
 
-                const currentPromise = schedulePreload(idx);
-                for (let ahead = 1; ahead <= PRELOAD_AHEAD; ahead++) {
-                    schedulePreload(idx + ahead);
-                }
-
+                // 1. Ưu tiên nạp DUY NHẤT câu hiện tại trước để cất tiếng nhanh nhất có thể
                 setStatus(`Chuẩn bị ${idx + 1}/${chunks.length}...`);
-
                 let audioUrl;
                 try {
-                    audioUrl = await currentPromise;
+                    audioUrl = await schedulePreload(idx);
                 } catch (e) {
                     currentIndex++;
                     continue;
                 }
 
                 if (stopRequested || sessionId !== playbackSessionId) break;
+
+                // 2. Câu hiện tại đã sẵn sàng -> bắt đầu tải ngầm tuần tự các câu phía sau
+                runSequentialPreload(sessionId);
+
+                // 3. Khi đọc qua 40% chương hiện tại -> tự tải ngầm chương tiếp theo vào RAM Server
+                if (
+                    !nextChapterPrefetched &&
+                    nextChapterUrl &&
+                    (idx >= Math.floor(chunks.length * 0.4) || (chunks.length <= 4 && idx >= 1))
+                ) {
+                    triggerPrefetchNextChapter();
+                }
 
                 highlightAndScroll(idx);
                 setStatus(`Đang đọc ${idx + 1}/${chunks.length}`);
@@ -1424,6 +1540,7 @@
                     }
                 });
 
+                // Giải phóng RAM của các đoạn đã đọc qua
                 if (idx >= 2) {
                     const oldKey = getCacheKey(idx - 2);
                     if (preloadCache.has(oldKey)) {
@@ -1453,7 +1570,7 @@
                 const autoNext = document.getElementById("autoNextToggle").checked;
                 if (autoNext && nextChapterUrl) {
                     setStatus("Đang qua chương mới...");
-                    setTimeout(() => goNextChapter(), 500);
+                    setTimeout(() => goNextChapter(), 350);
                 } else {
                     setStatus("Đã đọc xong chương!");
                 }
@@ -1500,6 +1617,8 @@
         }
 
         function onVoiceOrSpeedChange() {
+            localStorage.setItem(LOCAL_VOICE_KEY, document.getElementById("voiceSelect").value);
+            localStorage.setItem(LOCAL_SPEED_KEY, document.getElementById("speedSlider").value);
             clearPreloadCache();
         }
 
@@ -1516,14 +1635,27 @@
                 const chunkIdx = parseInt(item.chunk_index || 0, 10);
                 const totalChunks = parseInt(item.total_chunks || 0, 10);
 
-                let progressHtml = "";
+                const titleEl = document.createElement("b");
+                titleEl.textContent = "📖 " + (item.title || item.url);
+                btn.appendChild(titleEl);
+                btn.appendChild(document.createElement("br"));
+
+                const timeEl = document.createElement("span");
+                timeEl.style.fontSize = "11.5px";
+                timeEl.style.color = "var(--text-secondary)";
+                timeEl.textContent = "🕒 " + (item.timestamp || "");
+                btn.appendChild(timeEl);
+
                 if (chunkIdx > 0) {
-                    progressHtml = totalChunks > 0
-                        ? `<br><span class="progress-badge">▶ Nghe tiếp câu ${chunkIdx + 1}/${totalChunks}</span>`
-                        : `<br><span class="progress-badge">▶ Nghe tiếp câu ${chunkIdx + 1}</span>`;
+                    btn.appendChild(document.createElement("br"));
+                    const badge = document.createElement("span");
+                    badge.className = "progress-badge";
+                    badge.textContent = totalChunks > 0
+                        ? `▶ Nghe tiếp câu ${chunkIdx + 1}/${totalChunks}`
+                        : `▶ Nghe tiếp câu ${chunkIdx + 1}`;
+                    btn.appendChild(badge);
                 }
 
-                btn.innerHTML = `📖 <b>${item.title}</b><br><span style="font-size:11.5px;color:var(--text-secondary)">🕒 ${item.timestamp || ""}</span>${progressHtml}`;
                 btn.onclick = () => startScraping(item.url, chunkIdx);
                 container.appendChild(btn);
             });
