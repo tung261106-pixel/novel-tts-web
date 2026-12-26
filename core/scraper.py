@@ -19,6 +19,15 @@ except ImportError:
     cloudscraper = None
 
 
+_DOMAIN_STR = (
+    r"\b(?:[a-z0-9-]+\s*(?:\.|\[dot\]|\(dot\)|\[\.\]|\(\.\))\s*)+"
+    r"(?:com|vn|net|org|info|xyz|space|top|vip|io|me|cc|tv|pro|site|online|club|fun|asia|biz|co|us|uk|app|dev|vision|bio)"
+    r"(?:\.[a-z]{2,3})?(?:/\S*)?\b"
+)
+
+_WM_BODY = r'(?:(?:https?://\S+|www\.\S+)|[^\n”"»!?\.]+|\.(?=[a-zA-Z0-9/_-]))*[.!?]*'
+
+
 class NovelScraper:
     """
     Bộ bóc tách văn bản truyện chữ tốc độ cao:
@@ -66,39 +75,23 @@ class NovelScraper:
     URL_RE = re.compile(r"(?:https?\s*:\s*//|www\.)\S+", re.IGNORECASE)
 
     # Tên miền đứng riêng hoặc bị che bằng [dot] / (dot) / [.]
-    _DOMAIN_STR = (
-        r"\b(?:[a-z0-9-]+\s*(?:\.|\[dot\]|\(dot\)|\[\.\]|\(\.\))\s*)+"
-        r"(?:com|vn|net|org|info|xyz|space|top|vip|io|me|cc|tv|pro|site|online|club|fun|asia|biz|co|us|uk|app|dev|vision|bio)"
-        r"(?:\.[a-z]{2,3})?(?:/\S*)?\b"
-    )
     DOMAIN_RE = re.compile(_DOMAIN_STR, re.IGNORECASE)
     BRACKETED_DOMAIN_RE = re.compile(
         r"[\(\[\{【（]\s*" + _DOMAIN_STR + r"\s*[\)\]\}】）]",
         re.IGNORECASE,
     )
 
-    # Phần đuôi của một câu đánh dấu (ăn trọn URL/tên miền bên trong nhưng dừng lại trước câu truyện thật kế tiếp)
-    _WM_BODY = r'(?:(?:https?://\S+|www\.\S+)|[^\n”"»!?\.]+|\.(?=[a-zA-Z0-9/_-]))*[.!?]*'
-
     # Các mẫu đánh dấu / quảng cáo / nguồn đăng có thể xuất hiện riêng dòng HOẶC chèn giữa đoạn văn
     INLINE_WATERMARK_PATTERNS = [
         re.compile(p + _WM_BODY, re.IGNORECASE)
         for p in [
-            # "Truyện được đăng tải duy nhất tại...", "Truyện được cập nhật/dịch/phát hành/sưu tầm... tại/bởi..."
             r"(?:bộ\s+)?truyện\s+(?:này\s+)?(?:được\s+|đang\s+)?(?:đăng(?:\s+tải)?|cập\s+nhật|dịch|convert|phát\s+hành|chia\s+sẻ|tổng\s+hợp|sưu\s+tầm|sản\s+xuất|biên\s+tập|post|up(?:load)?)(?:\s+(?:duy\s+nhất|đầu\s+tiên|sớm\s+nhất|nhanh\s+nhất|độc\s+quyền|chính\s+thức|chính\s+chủ|miễn\s+phí|full|mới\s+nhất|bản\s+quyền|trực\s+tiếp|liên\s+tục))*\s*(?:tại|ở|trên|bởi|do|về|thuộc)\b",
-            # "Bạn đang đọc truyện / bản dịch / bản copy... tại..."
             r'(?:bạn|các\s+bạn|đạo\s+hữu|độc\s+giả|mọi\s+người)\s+đang\s+(?:đọc|xem|theo\s+dõi)\s+(?:truyện|bộ\s+truyện|chương|bản\s+dịch|bản\s+convert|bản\s+copy|bản\s+ăn\s+cắp)\b[^\n”"»!?\.]{0,40}\b(?:tại|ở|trên|của|từ)\b',
-            # "Mời bạn đọc tiếp / Đọc truyện miễn phí / Theo dõi chương mới nhất tại..."
             r'(?:mời\s+(?:bạn|các\s+bạn|độc\s+giả|đạo\s+hữu)\s+)?(?:đọc|xem|theo\s+dõi|cập\s+nhật|ủng\s+hộ|tìm\s+đọc)\s+(?:truyện|tiếp|full|miễn\s+phí|chương\s+mới(?:\s+nhất)?|bản\s+dịch(?:\s+chất\s+lượng\s+cao)?|bản\s+gốc|bản\s+chính(?:\s+chủ)?|nhanh\s+nhất|sớm\s+nhất|thêm|trọn\s+bộ)\b[^\n”"»!?\.]{0,40}\b(?:tại|ở|trên|nhé|nha|website|web|app|trang|fanpage)\b',
-            # "Bản dịch / Bản quyền / Nội dung chương thuộc về..."
             r"(?:bản\s+dịch|bản\s+quyền|bản\s+convert|tác\s+phẩm|nội\s+dung\s+chương)\s+(?:này\s+)?(?:thuộc\s+(?:về|quyền)|độc\s+quyền\s+(?:tại|của|bởi)|được\s+thực\s+hiện\s+bởi)\b",
-            # "Nghiêm cấm reup / sao chép / ăn cắp / đăng lại..."
             r"(?:nghiêm\s+cấm|vui\s+lòng\s+không|xin\s+đừng|cấm)\s+(?:reup|re-up|sao\s+chép|copy|leech|đăng\s+lại|mang\s+đi\s+nơi\s+khác)\b",
-            # "Nguồn: ...", "Website: ...", "Trang chủ: ...", "Link gốc: ...", "Dịch giả: ...", "Converter: ..."
             r"\b(?:nguồn(?:\s+truyện|\s+dịch)?|website|trang\s+chủ|trang\s+web|link\s+(?:gốc|đọc|truyện)|fanpage|group\s+facebook|kênh\s+youtube|dịch\s+giả|nhóm\s+dịch|converter|editor|biên\s+tập(?:\s+viên)?|beta)\s*[:：\-]",
-            # Kêu gọi vote 5 sao / đề cử / bình chọn / tặng hoa / ủng hộ / tắt chặn quảng cáo
             r'(?:nếu\s+thấy\s+(?:truyện\s+)?hay|hãy|đừng\s+quên|nhớ|vui\s+lòng|mong\s+các\s+bạn|mọi\s+người\s+nhớ)\s+[^\n”"»!?\.]{0,60}(?:đánh\s+giá\s*5\s*sao|bình\s+chọn|đề\s+cử|tặng\s+(?:hoa|phiếu|kim\s+đậu|kẹo)|thả\s+tim|like\s+và\s+share|bấm\s+theo\s+dõi|ủng\s+hộ\s+(?:nhóm\s+dịch|dịch\s+giả|tác\s+giả|web|trang)|báo\s+lỗi\s+chương|tắt\s+(?:chặn\s+)?quảng\s+cáo)',
-            # "Hãy bấm vào đây để báo lỗi / ủng hộ..."
             r"(?:hãy\s+)?(?:bấm|nhấn|click)\s+vào\s+đây\s+để\s+(?:báo\s+lỗi|đọc|xem|ủng\s+hộ)\b",
         ]
     ]
