@@ -34,7 +34,9 @@ class NovelScraper:
     - Chỉ tải đúng URL người dùng dán vào.
     - Cache RAM 25 chương gần nhất để chuyển chương tức thì khi Prefetch.
     - Hỗ trợ gắn Cookie đăng nhập trực tiếp theo tên miền.
-    - Tự động lọc sạch mọi loại dòng đánh dấu bản quyền, link web, tên miền và lời kêu gọi chèn trong chương.
+    - Lọc sạch mọi dòng đánh dấu bản quyền, link web, tên miền.
+    - Cắt đoạn thông minh (đoạn đầu ngắn ~260 ký tự để phát ngay; các đoạn sau ~900 ký tự
+      giữ nguyên ngắt đoạn để giảm 3 lần số kết nối TTS, nghe liền mạch không bị khựng).
     """
 
     HEADERS = {
@@ -65,23 +67,16 @@ class NovelScraper:
         "main",
     ]
 
-    # Ký tự ẩn (zero-width) nhiều web dùng để né bộ lọc text
     ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\ufeff\u00ad]")
-
-    # Link Markdown do Jina hoặc trang nguồn sinh ra: [text](https://... "title")
     MARKDOWN_LINK_RE = re.compile(r"\[([^\]]*)\]\(\s*https?://[^\)]+\)", re.IGNORECASE)
-
-    # URL chuẩn hoặc bị chèn khoảng trắng sau dấu ':'
     URL_RE = re.compile(r"(?:https?\s*:\s*//|www\.)\S+", re.IGNORECASE)
 
-    # Tên miền đứng riêng hoặc bị che bằng [dot] / (dot) / [.]
     DOMAIN_RE = re.compile(_DOMAIN_STR, re.IGNORECASE)
     BRACKETED_DOMAIN_RE = re.compile(
         r"[\(\[\{【（]\s*" + _DOMAIN_STR + r"\s*[\)\]\}】）]",
         re.IGNORECASE,
     )
 
-    # Các mẫu đánh dấu / quảng cáo / nguồn đăng có thể xuất hiện riêng dòng HOẶC chèn giữa đoạn văn
     INLINE_WATERMARK_PATTERNS = [
         re.compile(p + _WM_BODY, re.IGNORECASE)
         for p in [
@@ -96,7 +91,6 @@ class NovelScraper:
         ]
     ]
 
-    # Các dòng rác nguyên dòng (nút điều hướng, nhãn web, màn hình chống bot)
     JUNK_PATTERNS = [
         re.compile(p, re.IGNORECASE)
         for p in [
@@ -137,7 +131,6 @@ class NovelScraper:
     MIN_CHAPTER_CHARS = 500
     MIN_VN_ACCENTS = 80
 
-    # Cache RAM 25 chương gần nhất (giữ 30 phút)
     _chapter_cache: Dict[str, Dict[str, Any]] = {}
     _cffi_session = None
     CACHE_TTL = 1800
@@ -202,7 +195,6 @@ class NovelScraper:
 
     @classmethod
     def _get_direct_fast(cls, url: str, timeout: int = 6, cookie: str = "") -> str:
-        """Tải trực tiếp nhanh (timeout ngắn 6s) bằng curl_cffi -> cloudscraper -> requests."""
         if cffi_requests is not None:
             try:
                 headers = cls._build_headers(url, cookie=cookie, native_cffi=True)
@@ -252,7 +244,6 @@ class NovelScraper:
     def _fetch_same_url_parallel_fallback(
         cls, url: str, timeout: int = 10
     ) -> Optional[Tuple[str, str, Optional[str], Optional[str]]]:
-        """Chạy song song các cổng trung gian trên CHÍNH URL GỐC (chỉ dùng khi KHÔNG có Cookie)."""
         encoded_url = quote(url, safe="")
 
         def _try_proxy_html(p_url: str):
@@ -405,10 +396,6 @@ class NovelScraper:
     def fetch_chapter(
         cls, url: str, timeout: int = 7, cookie: str = ""
     ) -> Tuple[str, List[str], Optional[str], Optional[str]]:
-        """
-        Tải và bóc tách chương truyện nhanh gọn.
-        Trả về: (title, chunks, prev_url, next_url)
-        """
         clean_cookie = cls._sanitize_cookie(cookie)
         cache_key = cls._make_cache_key(url, clean_cookie)
 
@@ -456,7 +443,6 @@ class NovelScraper:
 
     @classmethod
     def parse_raw_text(cls, title: str, raw_text: str) -> Tuple[str, List[str]]:
-        """Xử lý trực tiếp văn bản copy-paste từ web yêu cầu đăng nhập."""
         clean_title = (title or "").strip() or "Chương dán trực tiếp"
         cleaned_text = cls._clean_text(raw_text)
         if len(cleaned_text) < 20:
@@ -466,7 +452,7 @@ class NovelScraper:
 
     @classmethod
     def _finalize_chunks(cls, title: str, cleaned_text: str) -> List[str]:
-        chunks = cls.split_into_chunks(cleaned_text, max_chars=350)
+        chunks = cls.split_into_chunks(cleaned_text, first_max_chars=260, max_chars=900)
         if chunks:
             first_lower = chunks[0].lower().strip()
             title_lower = title.lower().strip()
@@ -475,7 +461,10 @@ class NovelScraper:
                 and title_lower != "chương dán trực tiếp"
                 and not first_lower.startswith(title_lower)
             ):
-                chunks.insert(0, f"{title}.")
+                if len(title) + len(chunks[0]) <= 380:
+                    chunks[0] = f"{title}.\n\n{chunks[0]}"
+                else:
+                    chunks.insert(0, f"{title}.")
         return chunks
 
     @classmethod
@@ -603,25 +592,20 @@ class NovelScraper:
         cleaned_lines = []
 
         for raw_line in lines:
-            # 1. Xóa ký tự ẩn chống lọc
             line = cls.ZERO_WIDTH_RE.sub("", raw_line).strip()
             if not line or line.count("_") >= 3:
                 continue
 
-            # 2. Xóa link Markdown ([https://...](https://...)) & ký tự in đậm/nghiêng Markdown
             line = cls._strip_markdown_links(line)
             line = line.replace("*", "")
 
-            # 3. Xóa các câu đánh dấu nguồn / bản quyền / kêu gọi (kể cả khi chèn giữa câu)
             for pattern in cls.INLINE_WATERMARK_PATTERNS:
                 line = pattern.sub(" ", line)
 
-            # 4. Xóa mọi URL và tên miền còn sót lại
             line = cls.URL_RE.sub(" ", line)
             line = cls.BRACKETED_DOMAIN_RE.sub(" ", line)
             line = cls.DOMAIN_RE.sub(" ", line)
 
-            # 5. Lọc ký tự lạ & chuẩn hóa khoảng trắng
             line = cls.VALID_CHARS_REGEX.sub("", line)
             line = re.sub(r"[\(\[\{]\s*[\)\]\}]", " ", line)
             line = re.sub(r"\s+", " ", line).strip()
@@ -636,11 +620,9 @@ class NovelScraper:
             if not line:
                 continue
 
-            # 6. Bỏ qua các dòng rác nguyên dòng
             if any(pattern.search(line) for pattern in cls.JUNK_PATTERNS):
                 continue
 
-            # 7. Ghép lại dấu ngoặc kép đóng bị tách rời sau khi xóa dòng đánh dấu nằm giữa câu thoại
             if re.fullmatch(r'[”"’\'».,!?…\-–—:;\s]+', line):
                 if cleaned_lines and re.fullmatch(r'[”"’\'»]+', line):
                     cleaned_lines[-1] = cleaned_lines[-1].rstrip() + line
@@ -659,36 +641,63 @@ class NovelScraper:
         return "\n".join(cleaned_lines)
 
     @classmethod
-    def split_into_chunks(cls, text: str, max_chars: int = 350) -> List[str]:
-        sentences = re.split(r"(?<=[.!?…])\s+|\n+", text)
+    def split_into_chunks(cls, text: str, first_max_chars: int = 260, max_chars: int = 900) -> List[str]:
+        paragraphs = [p.strip() for p in text.splitlines() if p.strip()]
+        if not paragraphs:
+            return []
+
         chunks: List[str] = []
         current_chunk = ""
 
-        for sentence in sentences:
-            sentence = sentence.strip()
-            if not sentence:
-                continue
+        def current_limit() -> int:
+            return first_max_chars if len(chunks) == 0 else max_chars
 
-            if len(sentence) > max_chars:
+        for para in paragraphs:
+            limit = current_limit()
+            if len(para) > limit:
                 if current_chunk:
                     chunks.append(current_chunk.strip())
                     current_chunk = ""
-                sub_parts = re.split(r"(?<=[,;:])\s+", sentence)
-                for part in sub_parts:
-                    if len(current_chunk) + len(part) + 1 <= max_chars:
-                        current_chunk = f"{current_chunk} {part}".strip()
+                    limit = current_limit()
+
+                sentences = re.split(r"(?<=[.!?…»”\"])\s+", para)
+                for sent in sentences:
+                    sent = sent.strip()
+                    if not sent:
+                        continue
+                    limit = current_limit()
+                    if len(sent) > limit:
+                        if current_chunk:
+                            chunks.append(current_chunk.strip())
+                            current_chunk = ""
+                            limit = current_limit()
+                        sub_parts = re.split(r"(?<=[,;:])\s+", sent)
+                        for part in sub_parts:
+                            part = part.strip()
+                            if not part:
+                                continue
+                            limit = current_limit()
+                            if len(current_chunk) + len(part) + 1 <= limit:
+                                current_chunk = f"{current_chunk} {part}".strip()
+                            else:
+                                if current_chunk:
+                                    chunks.append(current_chunk.strip())
+                                current_chunk = part
+                    elif len(current_chunk) + len(sent) + 1 <= limit:
+                        current_chunk = f"{current_chunk} {sent}".strip()
                     else:
                         if current_chunk:
                             chunks.append(current_chunk.strip())
-                        current_chunk = part
+                        current_chunk = sent
                 continue
 
-            if len(current_chunk) + len(sentence) + 1 <= max_chars:
-                current_chunk = f"{current_chunk} {sentence}".strip()
+            if not current_chunk:
+                current_chunk = para
+            elif len(current_chunk) + len(para) + 2 <= limit:
+                current_chunk = f"{current_chunk}\n\n{para}"
             else:
-                if current_chunk:
-                    chunks.append(current_chunk.strip())
-                current_chunk = sentence
+                chunks.append(current_chunk.strip())
+                current_chunk = para
 
         if current_chunk:
             chunks.append(current_chunk.strip())
